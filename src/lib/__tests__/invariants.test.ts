@@ -178,7 +178,7 @@ describe('paging invariants', () => {
 
   const genCase = (rng: Rng) => ({
     list: genContractList(rng),
-    query: { status: '', q: rng.pick(QUERY_WORDS), sort: rng.pick(sorts), page: 1 } as ContractQuery,
+    query: { status: '', q: rng.pick(QUERY_WORDS), sort: rng.pick(sorts), page: 1, size: PAGE_SIZE } as ContractQuery,
   });
 
   it('paging every page of a filtered list reproduces it exactly once', () => {

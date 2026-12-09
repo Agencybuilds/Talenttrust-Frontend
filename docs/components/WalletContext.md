@@ -1,9 +1,8 @@
 # WalletProvider & WalletContext
 
-TalentTrust provides two Freighter wallet context layers:
+TalentTrust has a single Freighter wallet context: **`WalletProvider` (`src/components/wallet/WalletProvider.tsx`)**. It is mounted in `src/app/layout.tsx`, manages connection state, network verification against `expectedPassphrase()`, auto-reconnect (`tt.wallet.autoconnect`), and powers `WalletButton`, `NetworkGuard` and the on-chain escrow actions (`src/components/onchain/OnChainEscrowActions.tsx` calls `useWallet()`).
 
-1. **Global App Wallet (`src/components/wallet/WalletProvider.tsx`)** — Mounted in `src/app/layout.tsx`, manages connection state, network verification against `expectedPassphrase()`, auto-reconnect (`tt.wallet.autoconnect`), and powers `WalletButton` and `NetworkGuard`.
-2. **On-Chain Route WalletContext (`src/contexts/WalletContext.tsx`)** — Mounted on `/contracts/onchain/[id]` (`src/app/contracts/onchain/[id]/page.tsx`) to provide direct Freighter `connect`, `disconnect`, and `signTx` helpers for `OnChainEscrowActions`.
+The former route-scoped `the on-chain route WalletContext` was merged into this provider.
 
 ---
 
@@ -32,31 +31,3 @@ type WalletState =
 
 - `useWallet()` — Returns `{ state, connect, disconnect, refresh }`. Throws if called outside `<WalletProvider>`.
 - `useOptionalWallet()` — Returns `{ state, connect, disconnect, refresh }` or `null` when outside `<WalletProvider>`.
-
----
-
-## 2. On-Chain `WalletContext` (`src/contexts/WalletContext.tsx`)
-
-### File Locations
-
-- Context & hook: `src/contexts/WalletContext.tsx`
-- Consumer: `src/components/onchain/OnChainEscrowActions.tsx`
-
-### Interface (`WalletContextValue`)
-
-```ts
-export interface WalletContextValue {
-  address: string | null;
-  isConnecting: boolean;
-  error: string | null;
-  connect: () => Promise<void>;
-  disconnect: () => void;
-  signTx: (xdr: string, networkPassphrase: string) => Promise<string>;
-}
-```
-
-### Usage
-
-```tsx
-import { WalletProvider, useWallet } from '@/contexts/WalletContext';
-```

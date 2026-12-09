@@ -357,23 +357,19 @@ export async function checkContract(rpcUrl: string, signal?: AbortSignal): Promi
     return { state: 'down', latencyMs: 0, detail: 'RPC URL required to check contract' };
   }
 
-    let ledgerKey: string;
-    try {
-      ledgerKey = await contractInstanceLedgerKey(site.contractId);
-    } catch {
-      return {
-        state: 'down',
-        latencyMs: Date.now() - t0,
-        detail: 'Contract ID is not a valid Stellar contract address',
-      };
-    }
+  let ledgerKey: string;
+  try {
+    ledgerKey = await contractInstanceLedgerKey(site.contractId);
+  } catch {
+    return {
+      state: 'down',
+      latencyMs: 0,
+      detail: 'Contract ID is not a valid Stellar contract address',
+    };
+  }
 
-        method: 'getLedgerEntries',
-        params: { keys: [ledgerKey] },
-  // Use getLedgerEntries to verify the contract exists on-chain.
-  // We POST a valid JSON-RPC request; a 200 response with a result means
-  // the RPC is aware of the contract's ledger domain.
-  const response = await fetchJson<JsonRpcResponse<{ sequence: number }>>(
+  // Use getLedgerEntries to verify the contract instance exists on-chain.
+  const response = await fetchJson<JsonRpcResponse<GetLedgerEntriesResult>>(
     () =>
       fetchWithTimeout(
         rpcUrl,
@@ -383,8 +379,8 @@ export async function checkContract(rpcUrl: string, signal?: AbortSignal): Promi
           body: JSON.stringify({
             jsonrpc: '2.0',
             id: 2,
-            method: 'getLatestLedger',
-            params: {},
+            method: 'getLedgerEntries',
+            params: { keys: [ledgerKey] },
           }),
         },
         FETCH_TIMEOUT_MS,
@@ -397,29 +393,6 @@ export async function checkContract(rpcUrl: string, signal?: AbortSignal): Promi
     return { state: 'down', latencyMs: response.latencyMs, detail: response.detail };
   }
 
-    let data: JsonRpcResponse<GetLedgerEntriesResult>;
-    const entries = Array.isArray(data.result.entries) ? data.result.entries : [];
-    const instance = entries.find((entry) => typeof entry.xdr === 'string');
-
-    if (!instance?.xdr) {
-      return { state: 'down', latencyMs, detail: `Contract ${shortId}… not found on-chain` };
-    }
-
-    let paused: boolean;
-    try {
-      paused = await isContractPaused(instance.xdr);
-    } catch {
-      return { state: 'down', latencyMs, detail: 'Malformed contract instance response' };
-    }
-
-    if (paused) return { state: 'degraded', latencyMs, detail: 'paused' };
-
-    const ledger = data.result.latestLedger ? ` at ledger #${data.result.latestLedger}` : '';
-    return {
-      state: classify(latencyMs),
-      latencyMs,
-      detail: `Contract ${shortId}… verified${ledger}`,
-    };
   const { data, latencyMs } = response;
   if (data.error) {
     return {
@@ -434,8 +407,28 @@ export async function checkContract(rpcUrl: string, signal?: AbortSignal): Promi
   }
 
   const shortId = site.contractId.slice(0, 8);
-  const detail = `Contract ${shortId}… reachable at ledger #${data.result.sequence}`;
-  return { state: classify(latencyMs), latencyMs, detail };
+  const entries = Array.isArray(data.result.entries) ? data.result.entries : [];
+  const instance = entries.find((entry) => typeof entry.xdr === 'string');
+
+  if (!instance?.xdr) {
+    return { state: 'down', latencyMs, detail: `Contract ${shortId}… not found on-chain` };
+  }
+
+  let paused: boolean;
+  try {
+    paused = await isContractPaused(instance.xdr);
+  } catch {
+    return { state: 'down', latencyMs, detail: 'Malformed contract instance response' };
+  }
+
+  if (paused) return { state: 'degraded', latencyMs, detail: 'paused' };
+
+  const ledger = data.result.latestLedger ? ` at ledger #${data.result.latestLedger}` : '';
+  return {
+    state: classify(latencyMs),
+    latencyMs,
+    detail: `Contract ${shortId}… verified${ledger}`,
+  };
 }
 
 // ──────────────────────────────────────────────────────────────────────────────

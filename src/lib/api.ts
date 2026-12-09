@@ -1,4 +1,5 @@
 import { site } from './site';
+import { parseContract, parseContractList, parseReputation, parseStats, unwrapData } from './schemas';
 
 export interface Milestone {
   index: number;
@@ -61,8 +62,7 @@ export async function getStats(): Promise<Stats> {
   }
   return parsed.data;
 }
-export type ApiErrorKind = 'network' | 'timeout' | 'http' | 'aborted' | 'schema';
-export type ApiErrorKind = 'network' | 'timeout' | 'http' | 'aborted' | 'parse';
+export type ApiErrorKind = 'network' | 'timeout' | 'http' | 'aborted' | 'parse' | 'schema';
 
 const FRIENDLY_CODES: Record<string, string> = {
   contract_not_found: 'That escrow could not be found. It may have been removed.',
@@ -75,13 +75,13 @@ const FRIENDLY_CODES: Record<string, string> = {
   invalid_rating: 'Ratings must be a whole number from 1 to 5.',
   unauthorized: 'You are not allowed to perform that action.',
 };
-schema: 'The API returned data in an unexpected shape. Please refresh or try again later.',
 const FRIENDLY_KIND: Record<ApiErrorKind, string> = {
   network: 'We could not reach the TalentTrust API. Check your connection and try again.',
   timeout: 'The TalentTrust API took too long to respond. Please try again.',
   http: 'The TalentTrust API returned an error. Please try again.',
   aborted: 'The request was cancelled.',
   parse: 'The TalentTrust API sent a response we could not read. Please try again.',
+  schema: 'The API returned data in an unexpected shape. Please refresh or try again later.',
 };
 
 export class ApiError extends Error {
@@ -305,7 +305,7 @@ export async function listContracts(opts?: {
   if (opts?.party) params.set('party', opts.party);
   if (opts?.status) params.set('status', opts.status);
   const qs = params.toString();
-  const res = await api<unknown>(`/api/v1/contracts\( {qs ? `? \){qs}` : ''}`);
+  const res = await api<unknown>(`/api/v1/contracts${qs ? `?${qs}` : ''}`);
   const list = parseContractList(unwrapData(res), 'data');
   if (!list.ok) {
     throw new ApiError({

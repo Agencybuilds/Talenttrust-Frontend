@@ -47,7 +47,11 @@ export async function signTransaction(
     address: opts.address,
   });
   const signed =
-    (result as { signedTxXdr: string }).signedTxXdr ?? (result as unknown as string);
-  if (!signed) throw new Error('Freighter returned an empty signed transaction.');
+    typeof result === 'string'
+      ? result
+      : (result as { signedTxXdr?: unknown } | null | undefined)?.signedTxXdr;
+  if (typeof signed !== 'string' || !signed) {
+    throw new Error('Freighter returned an empty signed transaction.');
+  }
   return signed;
 }

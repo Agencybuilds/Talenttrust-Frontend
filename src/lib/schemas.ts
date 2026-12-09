@@ -109,7 +109,7 @@ export function parseContract(raw: unknown, path = 'data'): ParseResult<EscrowCo
   }
   const milestones: Milestone[] = [];
   for (let i = 0; i < raw.milestones.length; i++) {
-    const m = parseMilestone(raw.milestones[i], `\( {path}.milestones[ \){i}]`);
+    const m = parseMilestone(raw.milestones[i], `${path}.milestones[${i}]`);
     if (!m.ok) return m;
     milestones.push(m.data);
   }
@@ -147,7 +147,7 @@ export function parseContract(raw: unknown, path = 'data'): ParseResult<EscrowCo
 
   for (const key of ['disputeOpenedAt', 'disputedAt', 'createdAt', 'updatedAt'] as const) {
     if (raw[key] !== undefined) {
-      const s = str(raw[key], `\( {path}. \){key}`);
+      const s = str(raw[key], `${path}.${key}`);
       if (!s.ok) return s;
       out[key] = s.data;
     }
@@ -159,7 +159,7 @@ export function parseContractList(raw: unknown, path = 'data'): ParseResult<Escr
   if (!Array.isArray(raw)) return fail(path, 'expected array');
   const list: EscrowContract[] = [];
   for (let i = 0; i < raw.length; i++) {
-    const c = parseContract(raw[i], `\( {path}[ \){i}]`);
+    const c = parseContract(raw[i], `${path}[${i}]`);
     if (!c.ok) return c;
     list.push(c.data);
   }
@@ -198,7 +198,7 @@ export function parseStats(raw: unknown, path = 'data'): ParseResult<Stats> {
   if (!isRecord(raw.byStatus)) return fail(`${path}.byStatus`, 'expected object');
   const byStatus = {} as Stats['byStatus'];
   for (const s of STATUSES) {
-    const n = finiteNumber(raw.byStatus[s], `\( {path}.byStatus. \){s}`);
+    const n = finiteNumber(raw.byStatus[s], `${path}.byStatus.${s}`);
     if (!n.ok) return n;
     byStatus[s as EscrowContract['status']] = n.data;
   }

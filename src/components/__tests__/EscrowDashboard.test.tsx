@@ -25,6 +25,13 @@ const nav = vi.hoisted(() => {
   };
 });
 
+/** The dashboard's result summary live region (FilterPresets adds its own sr-only status region). */
+const summaryStatus = () => {
+  const el = screen.getAllByRole('status').find((node) => node.tagName === 'P');
+  if (!el) throw new Error('summary status region not found');
+  return el;
+};
+
 vi.mock('next/navigation', () => ({
   usePathname: () => '/contracts',
   useRouter: () => ({ replace: nav.replace }),
@@ -71,7 +78,7 @@ describe('EscrowDashboard list', () => {
     await renderAt();
     expect(requested()).toEqual(['/api/v1/contracts']);
     expect(screen.getAllByRole('article')).toHaveLength(10);
-    expect(screen.getByRole('status')).toHaveTextContent('Showing 1–10 of 23 escrows');
+    expect(summaryStatus()).toHaveTextContent('Showing 1–10 of 23 escrows');
     const pager = screen.getByRole('navigation', { name: 'Pagination' });
     expect(pager).toHaveTextContent('Page 1 of 3');
     expect(within(pager).getByRole('button', { name: 'Previous' })).toBeDisabled();
@@ -91,7 +98,7 @@ describe('EscrowDashboard list', () => {
     expect(requested()).toEqual(['/api/v1/contracts']);
     expect(screen.getByLabelText('Status')).toHaveValue('');
     expect(screen.getByLabelText('Sort')).toHaveValue('newest');
-    expect(screen.getByRole('status')).toHaveTextContent('Showing 1–10 of 23 escrows');
+    expect(summaryStatus()).toHaveTextContent('Showing 1–10 of 23 escrows');
   });
 
   it('refetches with ?status= when the status changes and resets the page', async () => {
@@ -118,7 +125,7 @@ describe('EscrowDashboard list', () => {
     await waitFor(() => expect(lastUrl()).toBe('/contracts?q=logo+1'));
     expect(nav.replace).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('status')).toHaveTextContent('Showing 1–6 of 6 escrows');
+    expect(summaryStatus()).toHaveTextContent('Showing 1–6 of 6 escrows');
   });
 
   it('clears the search with Escape', async () => {
@@ -137,7 +144,7 @@ describe('EscrowDashboard list', () => {
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(lastUrl()).toBe('/contracts?page=2');
     expect(screen.getByRole('heading', { name: 'Escrows' })).toHaveFocus();
-    expect(screen.getByRole('status')).toHaveTextContent('Showing 11–20 of 23 escrows');
+    expect(summaryStatus()).toHaveTextContent('Showing 11–20 of 23 escrows');
     expect(screen.getByRole('navigation', { name: 'Pagination' })).toHaveTextContent('Page 2 of 3');
   });
 
@@ -160,7 +167,7 @@ describe('EscrowDashboard list', () => {
 
   it('shows the last page when the page is past the end', async () => {
     await renderAt('page=40');
-    expect(screen.getByRole('status')).toHaveTextContent('Showing 21–23 of 23 escrows');
+    expect(summaryStatus()).toHaveTextContent('Showing 21–23 of 23 escrows');
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
   });
 
@@ -199,7 +206,7 @@ describe('EscrowDashboard list', () => {
     );
     expect(await screen.findByRole('alert', {}, { timeout: 3000 })).toHaveTextContent('We could not reach the TalentTrust API');
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
-    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    expect(summaryStatus()).toBeEmptyDOMElement();
   });
 
   it('shows the API message on a non-2xx response', async () => {

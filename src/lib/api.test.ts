@@ -267,20 +267,36 @@ describe('unwrapContract', () => {
     expect(unwrapContract({ id: 42, title: 'No status' })).toBeNull();
   });
 
-  it('unwraps top-level contract object when id and status are present', () => {
+  it('unwraps a complete top-level contract object', () => {
     const payload = {
       id: 1,
       status: 'Created' as const,
       title: 'Audit escrow',
+      client: 'GCLIENT',
+      freelancer: 'GFREELANCER',
+      token: 'native',
+      milestones: [],
+      totalAmount: 0,
+      fundedAmount: 0,
+      releasedAmount: 0,
+      reputationIssued: false,
     };
     expect(unwrapContract(payload)).toEqual(payload);
   });
 
-  it('unwraps nested contract from { data: ... }', () => {
+  it('unwraps a complete nested contract from { data: ... }', () => {
     const contract = {
       id: 2,
       status: 'Funded' as const,
       title: 'Dev milestone',
+      client: 'GCLIENT',
+      freelancer: 'GFREELANCER',
+      token: 'native',
+      milestones: [],
+      totalAmount: 0,
+      fundedAmount: 0,
+      releasedAmount: 0,
+      reputationIssued: false,
     };
     expect(unwrapContract({ data: contract })).toEqual(contract);
   });

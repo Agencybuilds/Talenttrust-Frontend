@@ -157,7 +157,7 @@ const escrowFixture = (overrides: Record<string, unknown> = {}) => {
   for (const [key, value] of Object.entries(fields)) {
     if (value === undefined) delete fields[key];
   }
-  return nativeToScVal(fields, { type: 'map' });
+  return nativeToScVal(fields);
 };
 
 describe('decodeEscrow', () => {

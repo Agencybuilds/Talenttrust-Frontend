@@ -20,7 +20,7 @@ Reference documentation for components, hooks, library modules, and guides in `s
 | [ReputationLookup.md](./components/ReputationLookup.md) | `src/components/ReputationLookup.tsx`, `src/components/reputation/StarRating.tsx` | On-chain and API freelancer reputation lookup and 1–5 star rating widget |
 | [Toast.md](./components/Toast.md) | `src/components/toast/ToastProvider.tsx` | Toast notification provider, `useToast`, and `useOptionalToast` |
 | [WalletButton.md](./components/WalletButton.md) | `src/components/wallet/WalletButton.tsx`, `src/components/wallet/NetworkGuard.tsx` | Header Freighter wallet menu button and wrong-network banner |
-| [WalletContext.md](./components/WalletContext.md) | `src/components/wallet/WalletProvider.tsx`, `src/contexts/WalletContext.tsx` | Global `WalletProvider` state machine and on-chain `WalletContext` |
+| [WalletContext.md](./components/WalletContext.md) | `src/components/wallet/WalletProvider.tsx` | Global `WalletProvider` state machine, also used by the on-chain escrow actions |
 
 ---
 
@@ -51,3 +51,7 @@ Reference documentation for components, hooks, library modules, and guides in `s
 | [keyboard.md](./keyboard.md) | Global and component keyboard shortcuts, dialog focus management, and live regions |
 | [stellar-address.md](./stellar-address.md) | Stellar StrKey validation and normalization (`src/lib/stellar/address.ts`) |
 | [statement-exports.md](./statement-exports.md) | Statement CSV/JSON downloads, ledger reconciliation, and mismatch warnings |
+| [contract-errors.md](./contract-errors.md) | Soroban contract error codes and their user-facing messages (`src/lib/stellar/errors.ts`) |
+| [security-headers.md](./security-headers.md) | Content-Security-Policy, HSTS and other response headers sent by `next.config.js` |
+| [performance/bundle-budget.md](./performance/bundle-budget.md) | Per-route first-load JS budget and the `npm run analyze` check |
+| [WALLET_ACCESSIBILITY.md](./WALLET_ACCESSIBILITY.md) | Accessibility patterns and focus management for the wallet components |
