@@ -5,6 +5,7 @@ import { useSWRConfig } from 'swr';
 import { api, EscrowContract, unwrapContract } from '@/lib/api';
 import { contractKey, isContractsListKey, CONTRACTS_PREFIX } from '@/lib/swr';
 
+export type EscrowAction = 'create' | 'deposit' | 'release' | 'dispute' | 'cancel' | 'resolve' | 'reputation' | 'withdraw';
 export type EscrowAction =
   | 'create'
   | 'edit'
@@ -49,6 +50,8 @@ function actionPath(id: number | 'new', action: EscrowAction, milestoneIndex?: n
       return `${CONTRACTS_PREFIX}/${id}/resolve`;
     case 'reputation':
       return `${CONTRACTS_PREFIX}/${id}/reputation`;
+    case 'withdraw':
+      return `${CONTRACTS_PREFIX}/${id}`;
   }
 }
 
@@ -89,6 +92,16 @@ export function useEscrowMutation() {
 
   const run = useCallback(
     async (id: number | 'new', action: EscrowAction, options?: EscrowRunOptions): Promise<EscrowActionResult> => {
+      if (action === 'withdraw') {
+        const response = await api(actionPath(id, action), {
+          method: 'DELETE',
+        });
+        // Withdraw succeeds: remove from all list caches and clear detail key.
+        await mutate((key) => isContractsListKey(key), undefined, { revalidate: true });
+        // Clear the detail key for this escrow.
+        await mutate(contractKey(id), null, { revalidate: false });
+        return { response, contract: null };
+      }
       const response = await api(actionPath(id, action, options?.milestoneIndex), {
         method: action === 'edit' ? 'PATCH' : 'POST',
         body: options?.body,
