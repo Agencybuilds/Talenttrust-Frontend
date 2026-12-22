@@ -6,6 +6,10 @@ import { CopyButton } from '@/components/CopyButton';
 import { MilestoneTimeline } from '@/components/milestones/MilestoneTimeline';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { WatchToggle } from '@/components/WatchToggle';
+import { useConfirm } from '@/components/ui/ConfirmProvider';
+import { api } from '@/lib/api';
+import { contractKey, isContractsListKey, CONTRACTS_PREFIX } from '@/lib/swr';
+import { useRouter } from 'next/navigation';
 import { useOptionalWallet } from '@/components/wallet/WalletProvider';
 import { useConfirm } from '@/components/ui/ConfirmProvider';
 import { api } from '@/lib/api';
@@ -71,6 +75,7 @@ function OverviewLoading() {
   );
 }
 
+  const router = useRouter();
 export function EscrowOverview({ id, walletAddress }: { id: number; walletAddress?: string }) {
   const router = useRouter();
 export function EscrowOverview({ id, initialContract }: { id: number; initialContract?: EscrowContract }) {
@@ -120,6 +125,35 @@ export function EscrowOverview({ id, initialContract }: { id: number; initialCon
   const disputeOpened = formatDate(contract.dispute?.openedAt ?? contract.disputeOpenedAt ?? contract.disputedAt);
   const disputeResolved = formatDate(contract.dispute?.resolvedAt ?? undefined);
   const canEdit = contract.status === 'Created' && wallet?.address === contract.client;
+
+  const canWithdraw =
+    walletAddress && contract.client === walletAddress && contract.status === 'Created' && contract.fundedAmount === 0;
+
+  const confirm = useConfirm();
+
+  const handleWithdraw = async () => {
+    const confirmed = await confirm({
+      title: `Withdraw escrow #${contract.id}?`,
+      description: `This will delete escrow #${contract.id} and remove it from both parties' dashboards. This cannot be undone.`,
+      tone: 'danger',
+      confirmLabel: 'Withdraw',
+      cancelLabel: 'Cancel',
+    });
+    if (!confirmed) return;
+
+    try {
+      const response = await api(`/api/v1/contracts/${contract.id}`, {
+        method: 'DELETE',
+      });
+      // Remove from all list caches and clear detail key.
+      await mutate((key) => isContractsListKey(key), undefined, { revalidate: true });
+      await mutate(contractKey(contract.id), null, { revalidate: false });
+      router.push('/contracts');
+    } catch (e) {
+      const error = e instanceof Error ? e : new Error(String(e));
+      throw error;
+    }
+  };
 
   const canWithdraw =
     walletAddress && contract.client === walletAddress && contract.status === 'Created' && contract.fundedAmount === 0;
