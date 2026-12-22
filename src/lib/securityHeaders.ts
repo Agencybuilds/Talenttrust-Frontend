@@ -22,6 +22,16 @@ const adapter = securityHeadersCjs as {
   connectSources.push(origin(site.apiUrl));
   connectSources.push(origin(site.rpcUrl));
 
+  // Friendbot origin is allowed only on testnet; on mainnet/futurenet it is omitted.
+  const friendbotOrigin = site.network === 'testnet'
+    ? origin('https://friendbot.stellar.org')
+    : '';
+
+  const connectSources = ["'self'"];
+  if (friendbotOrigin) connectSources.push(friendbotOrigin);
+  connectSources.push(origin(site.apiUrl));
+  connectSources.push(origin(site.rpcUrl));
+
     `connect-src ${connectSources.join(' ')}`,
 export const themeScript: string = adapter.themeScript;
 export const THEME_SCRIPT_HASH: string = adapter.themeScriptHash;
