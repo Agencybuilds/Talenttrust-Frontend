@@ -101,6 +101,10 @@ describe('EscrowOverview', () => {
     );
     // With no walletAddress, 'Withdraw escrow' should not appear.
     expect(screen.getByText('Withdraw escrow')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'View activity' })).toHaveAttribute(
+      'href',
+      '/contracts/42/activity',
+    );
   });
 
   it('shows a friendly not-found state for API 404 errors', () => {

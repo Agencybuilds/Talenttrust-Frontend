@@ -304,6 +304,9 @@ export function EscrowOverview({ id, initialContract }: { id: number; initialCon
         <Link href={`/contracts/onchain/${contract.id}`} className="btn btn-secondary">
           On-chain actions
         </Link>
+        <Link href={`/contracts/${contract.id}/activity`} className="btn btn-secondary">
+          View activity
+        </Link>
         <Link href="/contracts" className="btn btn-secondary">
           Back to escrows
         </Link>

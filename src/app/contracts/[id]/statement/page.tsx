@@ -6,6 +6,7 @@ import { buildStatement } from '@/lib/statement';
 import { PrintButton } from '@/components/PrintButton';
 import { StatementDownloads } from '@/components/StatementDownloads';
 import { reconcile } from '@/lib/statementExport';
+import { parseEscrowIdParam } from '@/lib/routeParams';
 
 export { generateMetadata } from '@/lib/escrowMetadata';
 
@@ -18,7 +19,8 @@ function formatDate(value?: string): string {
 
 export default async function StatementPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const numericId = Number(id);
+  const numericId = parseEscrowIdParam(id);
+  if (numericId === null) notFound();
   if (!Number.isSafeInteger(numericId) || numericId <= 0 || String(numericId) !== id) notFound();
 
   const contract = await getEscrow(numericId);
