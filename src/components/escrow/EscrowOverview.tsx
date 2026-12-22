@@ -69,7 +69,8 @@ function OverviewLoading() {
   );
 }
 
-export function EscrowOverview({ id }: { id: number }) {
+export function EscrowOverview({ id, initialContract }: { id: number; initialContract?: EscrowContract }) {
+  const { contract, error, isLoading, isValidating, mutate } = useContract(id, initialContract);
   const { contract, etag, error, isLoading, isValidating, mutate } = useContract(id);
   const wallet = useOptionalWallet();
   const [editOpen, setEditOpen] = useState(false);

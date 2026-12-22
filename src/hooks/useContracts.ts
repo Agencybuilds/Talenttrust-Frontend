@@ -27,9 +27,10 @@ export function useContracts(filters?: ContractFilters) {
   };
 }
 
-export function useContract(id: number | string | null) {
+export function useContract(id: number | string | null, initialContract?: EscrowContract) {
   const { data, error, isValidating, isLoading, mutate } = useSWR<
     EscrowContract | { data: EscrowContract }
+  >(id == null ? null : contractKey(id), initialContract ? { fallbackData: initialContract, revalidateOnMount: false } : {});
   >(id == null ? null : contractKey(id), async (key: string) => {
     const response = await apiWithMeta<unknown>(key, { retries: 0 });
     const parsed = unwrapContract(response.data);
