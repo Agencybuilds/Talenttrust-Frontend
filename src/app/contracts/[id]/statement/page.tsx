@@ -2,12 +2,31 @@ import { getEscrow } from '@/lib/escrowMetadata';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { site, explorerUrl } from '@/lib/site';
+import { api, ApiError, type EscrowContract } from '@/lib/api';
+import { parseContract, unwrapData } from '@/lib/schemas';
 import { buildStatement } from '@/lib/statement';
 import { PrintButton } from '@/components/PrintButton';
 import { StatementDownloads } from '@/components/StatementDownloads';
 import { reconcile } from '@/lib/statementExport';
 import { parseEscrowIdParam } from '@/lib/routeParams';
 
+async function fetchContract(id: number): Promise<EscrowContract> {
+  let payload: unknown;
+  try {
+    payload = await api<unknown>(`/api/v1/contracts/${id}`);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) notFound();
+    throw error;
+  }
+  const parsed = parseContract(unwrapData(payload), 'data');
+  if (!parsed.ok) {
+    throw new ApiError({
+      kind: 'schema',
+      message: `${parsed.path}: ${parsed.message}`,
+      userMessage: `Invalid contract payload (${parsed.path}).`,
+    });
+  }
+  return parsed.data;
 export { generateMetadata } from '@/lib/escrowMetadata';
 
 function formatDate(value?: string): string {
@@ -25,7 +44,6 @@ export default async function StatementPage({ params }: { params: Promise<{ id: 
 
   const contract = await getEscrow(numericId);
   if (contract === undefined) return <p>Escrow #{numericId} statement is temporarily unavailable.</p>;
-  if (!contract) notFound();
 
   const statement = buildStatement(contract);
   const { totals } = statement;
